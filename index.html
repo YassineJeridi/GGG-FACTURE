@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facture - GOOD GAME GUYS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- ========== SECTION 1: DATA ENTRY FORM (Screen View Only) ========== -->
+    <div class="form-interface">
+        <div class="form-header">
+            <h1>Générateur de Factures</h1>
+            <p class="form-subtitle">GOOD GAME GUYS - SARL</p>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" onclick="exportToPDF()">📄 Exporter en PDF</button>
+            <button class="btn btn-secondary" onclick="newInvoice()">🔄 Nouvelle Facture</button>
+        </div>
+
+        <div class="form-container">
+            <!-- Company Info Display -->
+            <div class="form-section">
+                <h3>Informations de l'entreprise</h3>
+                <div class="company-display">
+                    <p><strong>GOOD GAME GUYS - SARL</strong></p>
+                    <p>CAPITAL SOCIAL : 1500 DT</p>
+                    <p>Résidence Essourour - Bloc 'c' - Appartement n°3 - Cité Olympique, 1003 Tunis</p>
+                    <p>Téléphone : 25910385/53849679</p>
+                </div>
+            </div>
+
+            <!-- Invoice Number -->
+            <div class="form-section">
+                <h3>Numéro de facture</h3>
+                <div class="invoice-number-display">
+                    <span id="formInvoiceNumber">0060</span>
+                </div>
+            </div>
+
+            <!-- Customer Information -->
+            <div class="form-section">
+                <h3>Informations client</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="clientName">Nom :</label>
+                        <input type="text" id="clientName" placeholder="BRAND" class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="clientAddress">Adresse :</label>
+                        <input type="text" id="clientAddress" placeholder="le kram" class="form-input">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="matFiscal">Mat.Fiscal :</label>
+                        <input type="text" id="matFiscal" placeholder="758320/X/C/B/000" class="form-input">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Information -->
+            <div class="form-section">
+                <h3>Informations de paiement</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="paymentMethod">Paiement :</label>
+                        <select id="paymentMethod" class="form-input">
+                            <option value="ESP">ESP (Espèces)</option>
+                            <option value="Chèque">Chèque</option>
+                            <option value="Virement">Virement</option>
+                            <option value="Traite">Traite</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="invoiceDate">Date :</label>
+                        <input type="date" id="invoiceDate" class="form-input">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Section -->
+            <div class="form-section">
+                <h3>Produits</h3>
+                <div class="products-form-table">
+                    <table id="formProductsTable">
+                        <thead>
+                            <tr>
+                                <th>Ref</th>
+                                <th>Designation</th>
+                                <th>Qte</th>
+                                <th>P.U HT</th>
+                                <th>Remise (%)</th>
+                                <th>TVA (%)</th>
+                                <th>Montant</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productRows">
+                        </tbody>
+                    </table>
+                    <button class="btn btn-add" onclick="addProductRow()">➕ Ajouter un produit</button>
+                </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="form-section">
+                <h3>Récapitulatif</h3>
+                <div class="summary-display">
+                    <div class="summary-line">
+                        <span>Total HT :</span>
+                        <span id="formTotalHT">0.000</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Total TVA :</span>
+                        <span id="formTotalTVA">0.000</span>
+                    </div>
+                    <div class="summary-line">
+                        <span>Timbre Fiscal :</span>
+                        <span>1.000</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span>NET À PAYER : &nbsp; &nbsp; </span>
+                        <span id="formNetAPayer">1.000</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== SECTION 2: INVOICE TEMPLATE (Print View Only) ========== -->
+    <div class="invoice-template">
+        <div class="invoice-container">
+            <!-- Header Section -->
+            <div class="invoice-header">
+                <div class="company-info">
+                    <h1 class="company-name">GOOD GAME GUYS - SARL</h1>
+                    <p class="capital">CAPITAL SOCIAL : 1500 DT</p>
+                    <p class="address">Résidence Essourour - Bloc 'c' - Appartement n°3 - Cité Olympique, 1003 Tunis</p>
+                    <p class="phone">Téléphone : 25910385/53849679</p>
+                </div>
+            </div>
+
+            <!-- Invoice Number -->
+            <div class="invoice-number-box">
+                <h2>FACTURE N° <span id="templateInvoiceNumber">0060</span></h2>
+            </div>
+
+            <!-- Client and Payment Info -->
+            <div class="invoice-details">
+                <div class="client-info">
+                    <div class="detail-line">
+                        <span class="detail-label">NOM :</span>
+                        <span id="templateClientName">point optic</span>
+                    </div>
+                    <div class="detail-line">
+                        <span class="detail-label">Adresse :</span>
+                        <span id="templateClientAddress">le kram</span>
+                    </div>
+                    <div class="detail-line">
+                        <span class="detail-label">Mat Fiscal :</span>
+                        <span id="templateMatFiscal">758320/X/C/B/000</span>
+                    </div>
+                </div>
+                <div class="payment-info">
+                    <div class="detail-line">
+                        <span class="detail-label">Paiement :</span>
+                        <span id="templatePayment">ESP</span>
+                    </div>
+                    <div class="detail-line">
+                        <span class="detail-label">Date :</span>
+                        <span id="templateDate">07/10/2025</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Table -->
+            <div class="products-section">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Ref</th>
+                            <th>Designation</th>
+                            <th>Qte</th>
+                            <th>P.U HT</th>
+                            <th>Remise</th>
+                            <th>Tva</th>
+                            <th>Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody id="templateProductRows">
+                        <!-- Products will be populated from form -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Summary and TVA Detail Section -->
+            <div class="bottom-section">
+                <!-- TVA Detail Table (Left) -->
+                <div class="tva-detail-section">
+                    <h3 class="tva-detail-title">DETAIL MONTANT TVA</h3>
+                    <table class="tva-detail-table">
+                        <thead>
+                            <tr>
+                                <th>Base TVA</th>
+                                <th>%TVA</th>
+                                <th>Montant TVA</th>
+                            </tr>
+                        </thead>
+                        <tbody id="templateTvaDetailTableBody">
+                            <!-- TVA details will be added dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Summary Box (Right) -->
+                <div class="summary-section">
+                    <div class="summary-content">
+                        <div class="summary-row">
+                            <span class="summary-label">Total HT</span>
+                            <span class="summary-value" id="templateTotalHT">0.000</span>
+                        </div>
+                        <div class="summary-divider"></div>
+                        <div class="summary-row">
+                            <span class="summary-label">Remise Facture</span>
+                            <span class="summary-value" id="templateRemiseFacture">0.000</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">Total TVA</span>
+                            <span class="summary-value" id="templateTotalTVA">0.000</span>
+                        </div>
+                        <div class="summary-row">
+                            <span class="summary-label">Timbre Fiscal</span>
+                            <span class="summary-value">1.000</span>
+                        </div>
+                        <div class="summary-row net-a-payer">
+                            <span class="summary-label">NET A PAYER </span>
+                            <span class="summary-value" id="templateNetAPayer">1.000</span>
+                        </div>
+                        <div class="summary-divider"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Amount in Words Section -->
+            <div class="amount-words-section">
+                <p class="amount-words-label">Arrêtée la présente à la somme de :</p>
+                <p class="amount-words-value" id="templateAmountInWords">Zéro dinars</p>
+            </div>
+
+            <!-- Footer Section -->
+            <div class="invoice-footer">
+                <div class="footer-left">
+                    <div class="qr-placeholder">[QR]</div>
+                </div>
+                <div class="footer-center">
+                    <p>RIB Bancaire - 08 105 100/05/100164854 20</p>
+                    <p>Banque : Biat </p>
+                    <p style="margin-top: 10px;">Dirigeant : _________________</p>
+                </div>
+                <div class="footer-right">
+                    <p>CODE TVA : 1728012 UA/M/000</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
